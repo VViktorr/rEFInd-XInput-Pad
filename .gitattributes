@@ -1,0 +1,4 @@
+* -text
+*.efi binary
+*.gz binary
+*.cfg binary

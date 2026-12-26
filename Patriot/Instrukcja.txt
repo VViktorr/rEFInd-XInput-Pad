@@ -1,0 +1,152 @@
+﻿rEFInd XInput Pad  /  Patriot 6.3
+Aktualizacja z 6.2 dla istniejącego pendrive’a Patriot z menu 4.1
+Windows 11   •   PLAYNITE   •   LibreELEC Hades   •   Ustawienia
+
+Skrót instalacji
+6 → P → TAK → restart → F9 → M → MOK - Patriot → Enroll hash from disk
+→ \Patriot63\GNU63.efi → potwierdź → Windows → G → MOK → 6
+
+Pierwszy test
+F9 → Enter → 4 → K. Monitor przez 15 s, potem TV przez 15 s.
+Po powrocie odpowiedz na dwa pytania o widoczność pasów. W Windows użyj 8.
+
+1. Przygotowanie
+
+• Rozpakuj cały ZIP na dysku Windows. Nie uruchamiaj plików z widoku ZIP.
+  Zachowaj kopię zawartości Patriota oraz dostęp do klucza odzyskiwania
+  BitLocker. Sprawdź możliwość uruchomienia Windows Boot Manager przez F12.
+• Uruchom Patriot\Instaluj.cmd. Wybierz 6 i zaakceptuj monit administratora.
+  Oczekiwany jest Patriot Memory 8 GB, FAT32, MBR, GNU-EFI 6.2 i Secure Boot
+  True. Litera nośnika może się zmienić. Przy innym wyniku przerwij.
+• Instalator sprawdza znacznik Hades-Patriot-v1, shim, menu Patriot41 z wpisem
+  Ustawienia i sumy kontrolne. Nie formatuje dysku, nie zmienia BCD, Lexara,
+  kolejności uruchamiania ani ustawień weryfikacji Secure Boot.
+• Wybierz P i wpisz TAK. Aktywny pozostaje 6.2. Na tym samym pendrivie
+  powstaną kopia \Patriot63\GNU62.bak, kopia refind.conf oraz plik
+  \Patriot63\GNU63.efi do zatwierdzenia. Rozpoznany stary sterownik
+  UsbXbox360Dxe zostanie odłożony do kopii. Obsługa pada jest wbudowana.
+
+2. Zatwierdzenie w MokManager przy włączonym Secure Boot
+
+To własny obraz EFI x64, bez podpisu Microsoft. Na tym zestawie ścieżka
+zaufania prowadzi przez istniejący shim. Zatwierdzenie skrótu obrazu w MOK
+jest trwałą zmianą listy zaufania w NVRAM. Sama automatyka i testy obrazu
+nie zapisują w NVRAM konfiguracji ekranów. Jeżeli nie chcesz dodawać nowego
+skrótu, pozostań przy 6.2. Zachowaj zaufanie do 6.2 na wypadek powrotu.
+
+1) Uruchom komputer z Patriota. W razie potrzeby wybierz F12 → UEFI Patriot.
+2) W dotychczasowym menu 6.2 na klawiaturze naciśnij F9, potem M. Wybierz
+   „MOK - Patriot”. Przy dwóch narzędziach wybierz to z nośnika Patriot.
+3) W MokManager wybierz „Enroll hash from disk”. Nie wyłączaj weryfikacji,
+   nie resetuj kluczy i nie wybieraj opcji rejestracji certyfikatu.
+4) Otwórz wolumin zawierający Patriot63. Wskaż dokładnie
+   \Patriot63\GNU63.efi. Nie zatwierdzaj starego grubx64.efi, bootx64.efi
+   ani pliku sterownika. Jeżeli MokManager pokazuje skrót obrazu PE,
+   porównaj go z sekcją 7. Przy rozbieżności lub błędzie anuluj instalację.
+5) Potwierdź Continue i Yes, następnie Reboot lub Continue boot, zależnie
+   od wersji programu. Wróć do Windows. Instalator nie odczytuje listy MOK.
+
+3. Aktywacja
+
+• Uruchom Instaluj.cmd → G. Dopiero po zatwierdzeniu obrazu wpisz MOK.
+  Program sprawdzi pliki i zastąpi \EFI\BOOT\grubx64.efi kopią GNU63.efi.
+  Ta nazwa wynika ze sposobu uruchamiania rEFInd przez shim.
+• Wybierz 6. Sprawdź GNU-EFI 6.3, AUTO TAK, F6 Async + LED.
+  „Sterownik zewnetrzny False” jest prawidłowe. Pozostaw DIRECT wyłączony.
+• Konfiguracja 6.3 ma osobny plik \EFI\BOOT\patriot63.cfg. Pierwsza
+  aktywacja zachowuje ustawienie czasu z 6.2. Opcja 1 ponownie włącza
+  domyślne DP, TV 4K, automatykę, F6 oraz logi. Opcja 7 zmienia timeout
+  w refind.conf. Czas zapisany w panelu ma przed nim pierwszeństwo.
+
+4. Menu i pad
+
+• Na głównym ekranie pozostają cztery duże ikony. Małe narzędzia znajdują
+  się w Ustawienia → Narzędzia. Są tam pozycje wykryte przez rEFInd
+  oraz dotychczasowe menu Patriota z MOK, restartem i wyłączaniem.
+  Wybór narzędzia wymaga potwierdzenia. Skrót M w Ustawieniach prowadzi
+  bezpośrednio do poprzedniego menu. Dostępność narzędzi zależy od UEFI.
+• F9 otwiera Ustawienia. Pierwsza pozycja to Testy i diagnostyka.
+  Druga to Narzędzia. Strzałki, krzyżak lub lewy analog przesuwają wybór.
+  Enter lub A na padzie zatwierdza. Esc lub Y wraca o jeden poziom.
+  Po połączeniu wycentruj drążek. Wychyl go mniej więcej do połowy i puść.
+  Jedno wychylenie daje jeden krok. Krzyżak ma pierwszeństwo.
+• W Ustawieniach V wybiera ekran startowy, P automatykę, Q jakość TV,
+  T czas startu, L zapis logów. S zapisuje na Patriocie. Przy artefaktach
+  4K sprawdź TV Full HD. F6 oznacza Async + LED. F7 w menu ikon szuka
+  trybu odczytu pada. To osobna funkcja od automatycznej zmiany wyjścia.
+• Na ekranie ikon monitor DP startuje w 2560 × 1080. Po podniesieniu pada
+  i wykryciu aktywnego 310B Patriot próbuje przejść na HDMI 3840 × 2160.
+  Gdy w zwykłym menu 4K jest niedostępne, próbuje 1920 × 1080. Po trzech
+  kolejnych odczytach 6013 po aktywności pada próbuje wrócić na monitor.
+  Samo zniknięcie odbiornika nie potwierdza odłożenia. Uśpienie może
+  wyglądać jak odłożenie. Jeżeli nadal jest 310B, użyj X lub F8.
+• W menu ikon X zmienia ekran, F8 wskazuje monitor, F11 TV. Zwykły klawisz
+  na TV może zostać zużyty na powrót do monitora. W Ustawieniach automatyka
+  jest wstrzymana. W Testy → Test pada sprawdzisz X/Y lewego drążka, USB
+  i przyciski bez uruchamiania systemu. Wróć przez Y lub Esc.
+
+5. Próba wyjść i zapis wyników
+
+Włącz monitor, Denona na wejściu komputera i telewizor. Zostaw klawiaturę
+podłączoną. W Ustawieniach włącz L, jeśli log jest wyłączony, i zapisz S.
+Otwórz Testy i diagnostyka. Użyj klawiszy w górnym rzędzie lub wybierz
+pozycję z listy. Zatwierdź próbę przez K, Enter lub A na padzie.
+
+  1     Monitor DisplayPort    2560 × 1080       15 s
+  2     Telewizor HDMI         3840 × 2160       15 s
+  3     Telewizor HDMI         1920 × 1080       15 s
+  4     Monitor, potem TV 4K                    2 × 15 s
+  F10   Raport GOP, EDID, ACPI ADR, protokołów UEFI i tabel AMD
+  F12   Osobny test klonowania, gdy firmware udostępnia właściwą ścieżkę
+
+• Najpierw F10, potem 4 i K. Program oddzielnie wybiera każde wyjście,
+  ponownie szuka GOP po zmianie trybu i pokazuje pasy z nazwą, wymiarami
+  i odliczaniem. W teście 4K nie podstawia po cichu Full HD. Przełączenie
+  i synchronizacja sygnału przez amplituner mogą potrwać dodatkowo.
+• Podczas wyświetlania pasów odczyt pada jest wstrzymany. Esc na klawiaturze
+  przerywa całą sekwencję. Program próbuje odtworzyć poprzednie wyjście
+  i rozdzielczość. Jeśli sterownik odrzuci zmianę, dalszy etap może zostać
+  pominięty. Przy braku poprzedniego trybu program szuka dostępnego ekranu.
+• Po zakończeniu odpowiedz dla każdego ukończonego etapu osobno. D albo A
+  na padzie oznacza „tak”. N albo X na padzie oznacza „nie”. Esc lub Y
+  pomija pozostałe pytania. „Wysłano” potwierdza tylko rysowanie przez GOP.
+• F12 sprawdza dwa niezależne GOP lub pojedynczą ścieżkę obu ekranów
+  udostępnioną przez firmware. Przy braku takiej ścieżki pomija próbę.
+  W 6.2 wybór domyślny wracał na DP. W 6.3 nie ma takiej próby zastępczej.
+  Dwa osobne testy zakończone sukcesem nie oznaczają klonowania.
+• W Windows wybierz 8. Na pulpicie powstanie Patriot-log-*.zip z dostępnymi
+  gop63.log, patriot63.log, patriot63.cfg i informacjami o konfiguracji.
+  Przed udostępnieniem sprawdź zawartość. Nie publikuj go w repozytorium.
+  Po zapełnieniu logów (ok. 2 MiB i 1 MiB) przenieś je na komputer.
+  Opcja 9 przełącza dodatkowy log rEFInd, zbędny do pierwszego testu.
+
+6. Powrót do 6.2
+
+W Windows uruchom Instaluj.cmd → R → TAK, potem sprawdź wersję przez 6.
+Instalator sprawdza kopię GNU62.bak. Gdy jej brakuje lub ma inny skrót,
+używa zweryfikowanego GNU62.efi z pakietu. Zachowuje patriot62.cfg.
+Powrót nie usuwa skrótów z MOK i nie włącza zewnętrznego sterownika pada.
+
+Przy czarnym ekranie naciśnij Esc i odczekaj do końca próby. Limit 15 s
+dotyczy wzorca, a nie zawieszonego wywołania firmware. Przy braku reakcji
+uruchom ponownie komputer i wybierz F12 → Windows Boot Manager. W razie
+potrzeby wyłącz komputer, wyjmij Patriota i podłącz go dopiero w Windows.
+Przy ostrzeżeniu Secure Boot nie wyłączaj ochrony. Przywróć 6.2 przez R.
+
+7. Weryfikacja
+
+SHA-256 obrazu PE/COFF 6.3 do porównania w MokManager
+172E6FEA5F060FBFE49D5FAF57C364C003D39A2250FFBEE74AE79F58C9E87828
+
+SHA-256 całego pliku GNU63.efi do porównania w Windows
+4AF35352D239706FD791BD3AE0C6E33773F15CFD4AAED50E8DD38A866EC64AAE
+
+SHA-256 całego pliku GNU62.efi do powrotu
+D62EF372F13407B05CD085E5C089F107C3C1B5D6F6ABF3FE6BA47EF58883E7D6
+
+Metody liczenia tych skrótów są różne. Lista sum plików jest w SHA256.txt.
+Źródła i testy są w GNU\source63.tar.gz, a poprzednia wersja w source62.tar.gz.
+Po rozpakowaniu źródeł na Linuksie x86_64 użyj bash tests.sh i bash build.sh.
+Kontrole wykonano na symulatorach protokołów, bez fizycznego Radeona,
+Denona, odbiornika, Windows i konkretnego shim. Obraz eksperymentalny
+dla karty 1002:7550, Driver Binding 0003090B oraz ekranów LG 7715 i C0A0.

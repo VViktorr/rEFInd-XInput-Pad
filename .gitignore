@@ -1,0 +1,9 @@
+/build/
+*.log
+Patriot-log-*
+*.bak
+*.key
+*.pem
+*.pfx
+.DS_Store
+__pycache__/
