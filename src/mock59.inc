@@ -18,7 +18,7 @@ static void check59(void){
     assert(path[1]==TV58&&path[2]==DP58);
     assert(adr59((UINT8*)request59(path,10))==3);
     assert(path[1]==DP58&&path[2]==TV58);
-    path[2]=TV58;assert(!adr59((UINT8*)path));
+    path[2]=DP58;assert(!adr59((UINT8*)path));
     EFI_GRAPHICS_OUTPUT_PROTOCOL_MODE m={.MaxMode=3,.Mode=0};
     GOP55 g={.Mode=&m,.QueryMode=query59,.SetMode=set59};
     assert(!modes59(&g,1920,1080,FALSE)&&!sets59);
