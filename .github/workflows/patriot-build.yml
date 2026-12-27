@@ -142,5 +142,10 @@ jobs:
 
           if (!(Test-Path (Join-Path $root "GNU/GNU64.efi"))) { throw "GNU64.efi missing" }
           if (!(Test-Path (Join-Path $root "GNU/source64.tar.gz"))) { throw "source64.tar.gz missing" }
-          if ($cmdText -notmatch 'choice\.exe" /C 1234567890PGBR') { throw "Launcher option mapping is missing." }
+          if ($cmdText -notmatch 'choice\.exe" /C 1234567890UVKPGBR') { throw "Launcher option mapping is missing." }
+          if ($cmdText -notmatch 'if "%N%"=="13" set "N=18"') { throw "Backup action mapping is missing." }
+          $psText = Get-Content $ps1 -Raw
+          if ($psText -notmatch 'if \(\$a -eq ''18''\)' -or $psText -notmatch 'Copy64Checked \$target \$backupFile \$backupHash') { throw "Separate backup action is missing." }
+          if ($psText -notmatch 'Copy64Checked \$src64 \$staged64 \$hash64') { throw "Separate GNU64 staging action is missing." }
+          if ($psText -notmatch 'Patriot 6.2 jest juz aktywny') { throw "The 6.2 rollback no-op guard is missing." }
           Write-Host "Windows-side package validation PASS."
