@@ -14,10 +14,15 @@ permissions:
 
 jobs:
   host-tests-and-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Toolchain versions
+        run: |
+          gcc --version
+          ld --version | head -n 1
+          objcopy --version | head -n 1
       - name: Verify source archive, run ASan/UBSan tests and build EFI
         run: bash build.sh
       - name: Publish test EFI image
