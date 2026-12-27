@@ -1,0 +1,29 @@
+name: Patriot 6.3 host tests and EFI build
+
+on:
+  push:
+    branches:
+      - experiment/joint-gop-f12
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Verify source archive, run ASan/UBSan tests and build EFI
+        run: bash build.sh
+      - name: Publish test EFI image
+        uses: actions/upload-artifact@v4
+        with:
+          name: patriot63-joint-gop-test-build
+          path: build/refind_x64.efi
+          if-no-files-found: error
+          retention-days: 7

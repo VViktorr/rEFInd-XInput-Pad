@@ -189,10 +189,16 @@ static void checkClone62(void){
  assert(supportedCalls62==2&&supportedOrder62[0]==1&&supportedOrder62[1]==2);
  assert(routes63[0]==3&&startOrder62[0]==2&&routes63[1]==1);
 
+ // If Supported() accepts a synthetic path but Start() fails, recovery must still restore DP.
+ starts62=ticks62=fills62=overlays63=supportedCalls62=0;deny62=2;job63=5;
+ memset(startOrder62,0,sizeof startOrder62);
+ assert(runTests63(&touched)==primary&&touched&&starts62==2&&active62==1);
+ assert(supportedCalls62==1&&routes63[0]==3&&startOrder62[0]==1&&routes63[1]==1);
+
  // Unexpected Supported() errors must stop probing and must never call Start().
  starts62=ticks62=fills62=overlays63=supportedCalls62=0;deny62=4;job63=5;
  assert(!runTests63(&touched)&&!touched&&!starts62&&supportedCalls62==1);
- puts("PASS synthetic joint path probe, reversed ADR ordering, fail-closed Supported errors and recovery");
+ puts("PASS synthetic joint GOP probe, reversed ADR order, failed Start recovery and fail-closed errors");
  for(int start=1;start<=2;start++)for(int job=1;job<=4;job++){
     if(start==2){bs.CreateEvent=newTimer63;bs.CheckEvent=timer63;bs.SetTimer=setTimer63;bs.CloseEvent=closeTimer63;}
     set62(primary,start);active62=start;starts62=ticks62=fills62=overlays63=0;job63=job;

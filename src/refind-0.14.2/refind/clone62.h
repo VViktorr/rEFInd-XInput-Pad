@@ -140,7 +140,7 @@ static GOP55 *cloneTest62(BOOLEAN *touched){
         }
     }
     if(!supported){
-        if(pairs==0&&attempts==2)
+        if(pairs==0&&attempts==2&&(rc==EFI_UNSUPPORTED||rc==EFI_INVALID_PARAMETER))
             result62=L"AMD odrzucil oba porzadki DP + HDMI. Ekran bez zmian.";
         else
             result62=L"AMD odrzucil wspolna sciezke. Ekran bez zmian.";
