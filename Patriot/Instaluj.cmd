@@ -11,10 +11,12 @@ echo ===========================================================
 echo.
 echo   6   Sprawdz wersje, Secure Boot i odbiornik USB
 echo.
-echo   Aktualizacja z Patriot 6.3 - eksperymentalna proba wspolnego GOP
-echo   P   Zrob kopie 6.3 i przygotuj GNU64.efi do MokManager
-echo       Restart: F9 - M - MOK - Enroll hash from disk - Patriot64\GNU64.efi
-echo   G   Aktywuj Patriot 6.4 po zatwierdzeniu MOK
+echo   Aktualizacja z Patriot 6.2 lub 6.3 - eksperymentalna proba wspolnego GOP
+echo   K   Wykonaj osobna kopie aktywnego loadera i refind.conf
+echo   U   Skopiuj GNU63.efi (tylko gdy aktywne jest 6.2)
+echo   V   Aktywuj 6.3 po zatwierdzeniu Patriot63\GNU63.efi w MOK
+echo   P   Skopiuj GNU64.efi do Patriot64 (tylko gdy aktywne jest 6.3)
+echo   G   Aktywuj Patriot 6.4 po zatwierdzeniu Patriot64\GNU64.efi w MOK
 echo   B   Przywroc Patriot 6.3
 echo   R   Przywroc Patriot 6.2
 echo.
@@ -27,16 +29,17 @@ echo   0   Zakoncz
 echo.
 echo   Test 6.4: F9, Enter, F12, K - proba wspolnego GOP. Zachowano F8/F11.
 echo.
-"%SystemRoot%\System32\choice.exe" /C 1234567890PGBR /N /M "Wybierz [6 P G B R 1 4 7 8 9 0]: "
+"%SystemRoot%\System32\choice.exe" /C 1234567890UVKPGBR /N /M "Wybierz [6 K U V P G B R 1 4 7 8 9 0]: "
 set "N=%errorlevel%"
 if "%N%"=="10" exit /b 0
-if %N% GTR 14 goto fail
+if %N% GTR 17 goto fail
 if %N% LSS 1 goto fail
 for %%I in (2 3 5) do if "%N%"=="%%I" goto menu
-if "%N%"=="11" set "N=14"
-if "%N%"=="12" set "N=15"
-if "%N%"=="13" set "N=16"
-if "%N%"=="14" set "N=17"
+if "%N%"=="13" set "N=18"
+if "%N%"=="14" set "N=14"
+if "%N%"=="15" set "N=15"
+if "%N%"=="16" set "N=16"
+if "%N%"=="17" set "N=17"
 if not exist "Patriot.ps1" goto missing
 echo Otwieram okno administratora. Potwierdz monit Windows.
 set "PATFILE=%~f0"
