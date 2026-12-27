@@ -10,8 +10,4 @@ cp -R src/. "$tmp/"
 mkdir -p build
 cp "$tmp/refind-0.14.2/refind/refind_x64.efi" build/refind_x64.efi
 sha256sum build/refind_x64.efi
-if cmp -s build/refind_x64.efi Patriot/GNU/GNU63.efi; then
-    echo "Identical to Patriot 6.3."
-else
-    echo "Different from packaged 6.3. Review toolchain and changes before using." >&2
-fi
+echo "Patriot 6.4 test build complete. This file is not the Windows installer payload."
