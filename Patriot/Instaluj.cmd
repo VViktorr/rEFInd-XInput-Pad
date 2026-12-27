@@ -1,32 +1,33 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Patriot 6.3 - rEFInd
+title Patriot 6.4 - rEFInd
 cd /d "%~dp0" || goto fail
 if /I "%~1"=="admin" goto elevated
 :menu
 cls
 echo ===========================================================
-echo       PATRIOT 6.3     rEFInd     8BitDo Ultimate 2
+echo       PATRIOT 6.4     rEFInd     8BitDo Ultimate 2
 echo ===========================================================
 echo.
 echo   6   Sprawdz wersje, Secure Boot i odbiornik USB
 echo.
-echo   Aktualizacja z Patriot 6.2
-echo   P   Zrob kopie i przygotuj GNU63.efi do MokManager
-echo       Zrestartuj komputer i zatwierdz hash. Zobacz Instrukcja.txt
-echo   G   Aktywuj 6.3 po MOK. AUTO 4K, F6, lewy analog
-echo   R   Przywroc 6.2
+echo   Aktualizacja z Patriot 6.3 - eksperymentalna proba wspolnego GOP
+echo   P   Zrob kopie 6.3 i przygotuj GNU64.efi do MokManager
+echo       Restart: F9 - M - MOK - Enroll hash from disk - Patriot64\GNU64.efi
+echo   G   Aktywuj Patriot 6.4 po zatwierdzeniu MOK
+echo   B   Przywroc Patriot 6.3
+echo   R   Przywroc Patriot 6.2
 echo.
-echo   1   Ustaw ponownie AUTO 4K, F6 i logi w aktywnym 6.3
+echo   1   Ustaw ponownie AUTO 4K, F6 i logi w aktywnym 6.4
 echo   4   Wylacz stary zewnetrzny sterownik pada
 echo   7   Czas menu startowego - 5, 10, 20, 30 lub 60 sekund
 echo   8   Zbierz logi UEFI na pulpit
 echo   9   Wlacz / wylacz dodatkowy log rEFInd
 echo   0   Zakoncz
 echo.
-echo   Test w menu rEFInd 6.3 - F9, Enter, 4, K   DP i TV po 15 sekund
+echo   Test 6.4: F9, Enter, F12, K - proba wspolnego GOP. Zachowano F8/F11.
 echo.
-"%SystemRoot%\System32\choice.exe" /C 1234567890PGR /N /M "Wybierz [6 P G R 1 4 7 8 9 0]: "
+"%SystemRoot%\System32\choice.exe" /C 1234567890PGBR /N /M "Wybierz [6 P G B R 1 4 7 8 9 0]: "
 set "N=%errorlevel%"
 if "%N%"=="10" exit /b 0
 if %N% GTR 13 goto fail
