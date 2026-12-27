@@ -1,0 +1,51 @@
+name: Experimental GOP mirror DXE build
+
+on:
+  push:
+    branches:
+      - experiment/uefi-gop-mirror-driver
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-gop-mirror:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Patriot source
+        uses: actions/checkout@v4
+      - name: Install EDK II build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential uuid-dev nasm acpica-tools python3 python3-pip git
+      - name: Checkout EDK II
+        uses: actions/checkout@v4
+        with:
+          repository: tianocore/edk2
+          ref: edk2-stable202605
+          path: edk2
+          submodules: recursive
+      - name: Build EDK II BaseTools
+        working-directory: edk2
+        run: |
+          make -C BaseTools
+          source edksetup.sh
+          mkdir -p GopMirrorPkg
+          cp -R ../uefi/GopMirror/. GopMirrorPkg/
+          build -p OvmfPkg/OvmfPkgX64.dsc -m GopMirrorPkg/GopMirror.inf -a X64 -b RELEASE -t GCC5
+      - name: Validate PE/COFF UEFI driver
+        run: |
+          file edk2/Build/OvmfX64/RELEASE_GCC5/X64/GopMirror.efi
+          objdump -f edk2/Build/OvmfX64/RELEASE_GCC5/X64/GopMirror.efi
+          sha256sum edk2/Build/OvmfX64/RELEASE_GCC5/X64/GopMirror.efi
+      - name: Upload experimental driver
+        uses: actions/upload-artifact@v4
+        with:
+          name: patriot-gop-mirror-dxe
+          path: edk2/Build/OvmfX64/RELEASE_GCC5/X64/GopMirror.efi
+          if-no-files-found: error
+          retention-days: 30
