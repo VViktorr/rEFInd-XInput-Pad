@@ -95,7 +95,7 @@ static GOP55 *cloneTest62(BOOLEAN *touched){
     UINT32 req[4]={0};
     *touched=FALSE;survey62=FALSE;
     used57=0;saved57=FALSE;partial57=FALSE;
-    append57(L"=== Patriot 6.3 advertised clone only ===");
+    append57(L"=== Patriot 6.3 joint GOP test ===");
     if(separate62(*Primary55())){flush62();return NULL;}
     EFI_DRIVER_BINDING_PROTOCOL *db=binding58(&ctrl,&active,&mask);
     if(!db||mask!=3||!active||!valid55(*Primary55())){
@@ -103,35 +103,63 @@ static GOP55 *cloneTest62(BOOLEAN *touched){
         append57(L"Skipped: require two unique LG paths and this AMD driver.");flush62();return NULL;
     }
     UINTN pairs=audit62(ctrl,mask,req);
-    if(!pairs){
-        result62=L"Brak wspolnego GOP. Test klonu pominiety.";
-        append57(L"No advertised joint path. Skip. Never call Start(NULL).");
-        flush62();return NULL;
-    }
     if(pairs>1){
         result62=L"Niejednoznaczne pary. Zapisano raport bez zmiany obrazu.";
+        append57(L"Multiple advertised joint paths. Refusing to choose.");flush62();return NULL;
+    }
+
+    EFI_DEVICE_PATH *p=(EFI_DEVICE_PATH*)req;
+    EFI_STATUS rc=EFI_UNSUPPORTED;
+    BOOLEAN supported=FALSE;
+    UINTN attempts=0;
+    if(pairs==1){
+        append57(L"Using the single firmware-advertised joint path.");
+        rc=refit_call3_wrapper(db->Supported,db,ctrl,p);
+        attempts=1;
+        REPORT59(L"Supported advertised joint path status=%016lx",rc);
+        supported=rc==EFI_SUCCESS;
+    }else{
+        append57(L"No advertised pair. Probe both DP/HDMI ADR orders with Supported().");
+        UINT32 candidate[4]={0};
+        for(UINTN order=0;order<2;order++){
+            request59(candidate,order==0?10:12);
+            attempts++;
+            REPORT59(L"Probe joint order=%d first=%08x second=%08x",order,
+                     candidate[1],candidate[2]);
+            rc=refit_call3_wrapper(db->Supported,db,ctrl,(EFI_DEVICE_PATH*)candidate);
+            REPORT59(L"Supported synthetic order=%d status=%016lx",order,rc);
+            if(rc==EFI_SUCCESS){
+                for(UINTN j=0;j<4;j++)req[j]=candidate[j];
+                p=(EFI_DEVICE_PATH*)req;
+                supported=TRUE;
+                break;
+            }
+            // A rejected ordering may be represented by either status.
+            // Other errors are not evidence that trying another path is safe.
+            if(rc!=EFI_UNSUPPORTED&&rc!=EFI_INVALID_PARAMETER)break;
+        }
+    }
+    if(!supported){
+        if(pairs==0&&attempts==2)
+            result62=L"AMD odrzucil oba porzadki DP + HDMI. Ekran bez zmian.";
+        else
+            result62=L"AMD odrzucil wspolna sciezke. Ekran bez zmian.";
+        REPORT59(L"No joint path accepted. Supported attempts=%d last=%016lx",attempts,rc);
         flush62();return NULL;
     }
+    REPORT59(L"Accepted joint ADR first=%08x second=%08x",req[1],req[2]);
+
     GOP55 *old=*Primary55();
     UINTN previous=identify60(old,active),w=old->Mode->Info->HorizontalResolution,h=old->Mode->Info->VerticalResolution;
-    EFI_DEVICE_PATH *p=(EFI_DEVICE_PATH*)req;
-    append57(L"Requested published joint path.");
-    EFI_STATUS rc=refit_call3_wrapper(db->Supported,db,ctrl,p);
-    REPORT59(L"Supported %016lx previous=%d %dx%d",rc,previous,w,h);
-    if(rc!=EFI_SUCCESS){
-        result62=L"AMD nie udostepnia wybranego zestawu wyjsc.";
-        flush62();return NULL;
-    }
     append57(L"Before Start");flush62();
     *touched=TRUE;
     rc=refit_call3_wrapper(db->Start,db,ctrl,p);
-    REPORT59(L"Test Start status=%016lx",rc);
+    REPORT59(L"Joint GOP Start status=%016lx previous=%d %dx%d",rc,previous,w,h);
     BOOLEAN sent=FALSE;UINTN target=0;
     if(rc==EFI_SUCCESS){
         GOP55 *g=fresh59(ctrl,3,L"Look for combined GOP");
         if(g)target=3;
         else {
-
             GOP55 *a=fresh59(ctrl,1,L"Default DP"),*b=fresh59(ctrl,2,L"Default HDMI");
             if(a&&b&&separate62(a)){
                 target=4;sent=survey62;

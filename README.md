@@ -32,7 +32,7 @@ Odbiornik 2,4 GHz zmienia identyfikator z 2DC8:6013 na 2DC8:310B. W menu ikon wy
 
 Wybierz **F9 → Enter → 4 → K**. Każde wyjście ma własny wzorzec z nazwą i odliczaniem przez 15 s. Klawisz Esc przerywa sekwencję. Po powrocie zaznacz, na których ekranach było widać obraz. Wysłanie wzorca przez GOP nie potwierdza widocznego sygnału.
 
-Przełączanie jest ograniczone do rozpoznanej karty AMD 1002:7550 z obsługiwanym Driver Binding oraz pary EDID LG. **F12** wykonuje próbę klonowania tylko przy dwóch odrębnych GOP lub zgłoszonej przez UEFI wspólnej ścieżce obu ekranów. Klonowanie na tej karcie pozostaje niepotwierdzone.
+Przełączanie jest ograniczone do rozpoznanej karty AMD 1002:7550 z obsługiwanym Driver Binding oraz pary EDID LG. **F12** wykonuje ręczną próbę klonowania. Najpierw sprawdza dwa odrębne GOP i wspólną ścieżkę zgłoszoną przez UEFI; gdy firmware nie publikuje wspólnej ścieżki, pyta sterownik AMD przez `Supported()` o oba porządki wykrytych ADR-ów DP + HDMI i wywołuje `Start()` wyłącznie po sukcesie. Przy niejednoznacznych ścieżkach lub innych błędach próba jest pomijana. Po zmianie wyjścia wykonywane jest odtworzenie poprzedniego profilu. Klonowanie na tej karcie pozostaje niepotwierdzone.
 
 ## Kod i kompilacja
 

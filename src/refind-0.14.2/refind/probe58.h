@@ -14,8 +14,8 @@ static CHAR16 message58[96];
 static EFI_DEVICE_PATH *request59(UINT32 *v,UINTN key){
     BOOLEAN pair=key==10||key==12;
     v[0]=pair?0x000c0302:0x00080302;
-    v[1]=key==8?DP58:TV58;
-    v[2]=pair?DP58:0x0004ff7f;
+    v[1]=pair?(key==10?DP58:TV58):(key==8?DP58:TV58);
+    v[2]=pair?(key==10?TV58:DP58):0x0004ff7f;
     v[3]=0x0004ff7f;
     return (EFI_DEVICE_PATH*)v;
 }

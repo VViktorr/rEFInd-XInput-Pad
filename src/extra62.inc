@@ -33,11 +33,13 @@ static void checkTables62(void){
 }
 static EFI_PCI_IO_PROTOCOL pci62;
 static EFI_DRIVER_BINDING_PROTOCOL db62;
-static UINT32 paths62[3][4]={{0x80302,0x80010301,0x4ff7f,0},{0x80302,0x80010302,0x4ff7f,0},
-                            {0xc0302,0x80010302,0x80010301,0x4ff7f}};
+static UINT32 paths62[4][4]={{0x80302,0x80010301,0x4ff7f,0},{0x80302,0x80010302,0x4ff7f,0},
+                            {0xc0302,0x80010302,0x80010301,0x4ff7f},
+                            {0xc0302,0x80010301,0x80010302,0x4ff7f}};
 static UINT8 ed62[2][128]={{0,255,255,255,255,255,255,0,0x1e,0x6d,0x15,0x77},{0,255,255,255,255,255,255,0,0x1e,0x6d,0xa0,0xc0}};
 static EFI_EDID_DISCOVERED_PROTOCOL displays62[2]={{128,ed62[0]},{128,ed62[1]}};
 static int pair62,active62,starts62,deny62,ticks62,fills62,other62,shadow62;
+static int supportedCalls62,supportedOrder62[16],startOrder62[12];
 static GOP55 dummy62[2];
 static EFI_GRAPHICS_OUTPUT_MODE_INFORMATION info62[2];
 static EFI_GRAPHICS_OUTPUT_PROTOCOL_MODE mode62[2];
@@ -68,12 +70,25 @@ static EFI_STATUS EFIAPI handle62(EFI_HANDLE h,EFI_GUID *g,VOID **out){
  return 0;
 }
 static EFI_STATUS EFIAPI support62(EFI_DRIVER_BINDING_PROTOCOL *d,EFI_HANDLE h,EFI_DEVICE_PATH *p){
- assert(d==&db62&&h==&mode60);return deny62==1?EFI_UNSUPPORTED:0;
+ assert(d==&db62&&h==&mode60);
+ UINTN mask=adr59((UINT8*)p);
+ if(mask==3){
+  assert(supportedCalls62<16);
+  supportedOrder62[supportedCalls62++]=((UINT32*)p)[1]==DP58?1:2;
+  if(deny62==1)return EFI_UNSUPPORTED;
+  if(deny62==3&&((UINT32*)p)[1]==DP58)return EFI_INVALID_PARAMETER;
+  if(deny62==4&&((UINT32*)p)[1]==DP58)return EFI_DEVICE_ERROR;
+ }
+ return EFI_SUCCESS;
 }
 static int routes63[12],num63,overlays63,badblt63;
 static EFI_STATUS EFIAPI start62(EFI_DRIVER_BINDING_PROTOCOL *d,EFI_HANDLE h,EFI_DEVICE_PATH *p){
  assert(p);UINTN k=adr59((UINT8*)p);assert(k>=1&&k<=3&&starts62<12);
- assert(!memcmp(p,paths62[k-1],k==3?16:12));routes63[starts62++]=k;
+ if(k==3){
+  assert(!memcmp(p,paths62[2],16)||!memcmp(p,paths62[3],16));
+  startOrder62[starts62]=((UINT32*)p)[1]==DP58?1:2;
+ }else assert(!memcmp(p,paths62[k-1],12));
+ routes63[starts62++]=k;
  if(deny62==2&&starts62==1)return EFI_UNSUPPORTED;
  active62=k;return 0;
 }
@@ -139,8 +154,10 @@ static void checkClone62(void){
  inspect63(&mode60,&db62);assert(num63==4);
  puts("PASS passive protocol inventory on PCI, driver, DP and HDMI");
  for(int i=0;i<=6;i++){
-   pair62=(i>=1&&i<=3)?1:i==4?2:0;deny62=i==2?1:i==3?2:0;
-   starts62=ticks62=fills62=overlays63=0;
+   pair62=(i>=1&&i<=3)?1:i==4?2:0;
+   deny62=(i==0||i==2)?1:i==3?2:0;
+   starts62=ticks62=fills62=overlays63=supportedCalls62=0;
+   memset(supportedOrder62,0,sizeof supportedOrder62);
    if(i==5)ed62[1][127]++;
    if(i==6){ed62[1][127]--;other62=1;count55=2;}
    job63=5;
@@ -152,9 +169,30 @@ static void checkClone62(void){
    }else if(i==6){
      assert(!touched&&!g&&ticks62==150&&fills62==12&&shadow62==2&&overlays63==30);
    }else assert(!touched&&!g&&!starts62&&!ticks62&&!fills62);
+   if(i==0)assert(supportedCalls62==2&&supportedOrder62[0]==1&&supportedOrder62[1]==2);
+   if(i==2)assert(supportedCalls62==1&&supportedOrder62[0]==2);
+   if(i==4||i==5||i==6)assert(!supportedCalls62);
  }
- puts("PASS no default Start, advertised pair, duplicate/denied/invalid, two independent GOPs and restore");
+ puts("PASS advertised GOP, synthetic order rejection, ambiguous paths, EDID failure and independent GOPs");
  other62=pair62=deny62=0;count55=1;
+
+ // No advertised pair: first synthetic ordering accepted and restored.
+ starts62=ticks62=fills62=overlays63=supportedCalls62=0;deny62=0;job63=5;
+ memset(supportedOrder62,0,sizeof supportedOrder62);memset(startOrder62,0,sizeof startOrder62);
+ assert(runTests63(&touched)==primary&&touched&&starts62==2&&active62==1);
+ assert(supportedCalls62==1&&supportedOrder62[0]==1&&routes63[0]==3&&startOrder62[0]==1&&routes63[1]==1);
+
+ // AMD rejects DP-first ordering as invalid, then accepts TV-first ordering.
+ starts62=ticks62=fills62=overlays63=supportedCalls62=0;deny62=3;job63=5;
+ memset(supportedOrder62,0,sizeof supportedOrder62);memset(startOrder62,0,sizeof startOrder62);
+ assert(runTests63(&touched)==primary&&touched&&starts62==2&&active62==1);
+ assert(supportedCalls62==2&&supportedOrder62[0]==1&&supportedOrder62[1]==2);
+ assert(routes63[0]==3&&startOrder62[0]==2&&routes63[1]==1);
+
+ // Unexpected Supported() errors must stop probing and must never call Start().
+ starts62=ticks62=fills62=overlays63=supportedCalls62=0;deny62=4;job63=5;
+ assert(!runTests63(&touched)&&!touched&&!starts62&&supportedCalls62==1);
+ puts("PASS synthetic joint path probe, reversed ADR ordering, fail-closed Supported errors and recovery");
  for(int start=1;start<=2;start++)for(int job=1;job<=4;job++){
     if(start==2){bs.CreateEvent=newTimer63;bs.CheckEvent=timer63;bs.SetTimer=setTimer63;bs.CloseEvent=closeTimer63;}
     set62(primary,start);active62=start;starts62=ticks62=fills62=overlays63=0;job63=job;

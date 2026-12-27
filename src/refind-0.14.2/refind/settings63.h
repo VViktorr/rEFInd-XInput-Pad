@@ -45,7 +45,7 @@ static CHAR16 *tests63[]={
     L"2    Telewizor HDMI              3840 x 2160      15 s",
     L"3    Telewizor HDMI              1920 x 1080      15 s",
     L"4    Monitor, potem TV 4K                       2 x 15 s",
-    L"F12  Klon (tylko gdy udostepnia go UEFI)         15 s",
+    L"F12  Klon (probe wspolnej sciezki DP + HDMI)    15 s",
     L"F10  Raport AMD, GOP i EDID                   gop63.log",
     L"     Test pada i lewego analogu                       >"};
 static CHAR16 *state63(UINTN id){
