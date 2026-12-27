@@ -73,11 +73,11 @@ jobs:
             sha256sum --check SHA256.txt
           )
 
-          mkdir -p "$RUNNER_TEMP/installer-output"
+          mkdir -p "$GITHUB_WORKSPACE/installer-output"
           cd "$RUNNER_TEMP"
-          zip -qr "installer-output/Patriot-6.4-installer.zip" Patriot-6.4
-          sha256sum "installer-output/Patriot-6.4-installer.zip" \
-            > "installer-output/Patriot-6.4-installer.zip.sha256"
+          zip -qr "$GITHUB_WORKSPACE/installer-output/Patriot-6.4-installer.zip" Patriot-6.4
+          sha256sum "$GITHUB_WORKSPACE/installer-output/Patriot-6.4-installer.zip" \
+            > "$GITHUB_WORKSPACE/installer-output/Patriot-6.4-installer.zip.sha256"
 
           {
             echo "## Patriot 6.4 installer"
@@ -92,8 +92,8 @@ jobs:
         with:
           name: patriot64-installer
           path: |
-            \${{ runner.temp }}/installer-output/Patriot-6.4-installer.zip
-            \${{ runner.temp }}/installer-output/Patriot-6.4-installer.zip.sha256
+            installer-output/Patriot-6.4-installer.zip
+            installer-output/Patriot-6.4-installer.zip.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -111,7 +111,7 @@ jobs:
         shell: pwsh
         run: |
           $zip = Resolve-Path "downloaded/Patriot-6.4-installer.zip"
-          $expectedZipHash = (Get-Content "downloaded/Patriot-6.4-installer.zip.sha256" -Raw).Trim().Split(' ')[0]
+          $expectedZipHash = (Get-Content "downloaded/Patriot-6.4-installer.zip.sha256" -Raw).Trim().Split(' ')[0].ToUpperInvariant()
           $actualZipHash = (Get-FileHash $zip -Algorithm SHA256).Hash
           if ($actualZipHash -ne $expectedZipHash) { throw "Installer ZIP SHA256 mismatch." }
 
@@ -121,13 +121,13 @@ jobs:
           $cmd = Join-Path $root "Instaluj.cmd"
 
           $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile($ps1, [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($ps1, [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count -gt 0) { $parseErrors | Format-List | Out-String | Write-Error }
 
           $psHash = (Get-FileHash $ps1 -Algorithm SHA256).Hash
           $cmdText = Get-Content $cmd -Raw
-          if (!$cmdText.Contains($psHash)) { throw "Instaluj.cmd does not pin the bundled Patriot.ps1 hash." }
+          if (!$cmdText.ToLowerInvariant().Contains($psHash.ToLowerInvariant())) { throw "Instaluj.cmd does not pin the bundled Patriot.ps1 hash." }
 
           $manifest = Get-Content (Join-Path $root "SHA256.txt")
           foreach ($line in $manifest) {
