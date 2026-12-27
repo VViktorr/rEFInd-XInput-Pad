@@ -98,7 +98,7 @@ if (Test-Path "$b\grubx64.efi"){
 if ($loaderHash -in '4AF35352D239706FD791BD3AE0C6E33773F15CFD4AAED50E8DD38A866EC64AAE','7E296A3A9246C2F3C07B758E071DC08F6F6A9E125428E695E156C6464BBAB0E4' -and (Test-Path "$b\patriot63.cfg" -PathType Leaf)){
     if ((Get-Item -LiteralPath "$b\patriot63.cfg").Length -eq 8){
         $val=[BitConverter]::ToString([IO.File]::ReadAllBytes("$b\patriot63.cfg"))
-        if ($val -match '^50-3C-06-0[0-5]-0[01]-01-01-01$'){Write-Host 'Profil 6.3: AUTO TAK | Monitor DP 2560x1080 | TV 4K | F6 Async + LED'}
+        if ($val -match '^50-3C-06-0[0-5]-0[01]-01-01-01$'){Write-Host 'Profil AUTO zachowany: DP 2560x1080 | TV 4K | F6 Async + LED'}
     }
     Write-Host "Zapisane opcje 6.3. Czas zapisany w panelu ma pierwszenstwo przed refind.conf."
 }
@@ -316,6 +316,7 @@ if ($a -in '14','15','16','17') {
         elseif (Test64Hash $bundled62 $hash62) {$restore62=$bundled62}
         else {throw 'Brak zweryfikowanego obrazu GNU62.efi.'}
         if ((Read-Host 'Przywroc Patriot 6.2. Wpisz TAK') -cne 'TAK') {return}
+        New-Item -ItemType Directory -Force -Path $dir64 | Out-Null
         Replace64Loader $restore62 $hash62 'Patriot 6.2 (rollback)'
         Write-Host 'Przywrocono Patriot 6.2. MOK dla 6.3/6.4 nie zostal usuniety.'
         return
