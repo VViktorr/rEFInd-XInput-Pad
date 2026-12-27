@@ -1,9 +1,9 @@
-name: Patriot 6.3 host tests and EFI build
+name: Patriot 6.4 build, installer and Windows validation
 
 on:
   push:
     branches:
-      - experiment/joint-gop-f12
+      - release/patriot-6.4
   pull_request:
     branches:
       - main
@@ -13,22 +13,134 @@ permissions:
   contents: read
 
 jobs:
-  host-tests-and-build:
+  build-installer:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
       - name: Toolchain versions
         run: |
           gcc --version
           ld --version | head -n 1
           objcopy --version | head -n 1
-      - name: Verify source archive, run ASan/UBSan tests and build EFI
+          tar --version | head -n 1
+
+      - name: Run ASan/UBSan tests and build EFI
         run: bash build.sh
-      - name: Publish test EFI image
+
+      - name: Assemble reproducible Patriot 6.4 installer
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          package="$RUNNER_TEMP/Patriot-6.4"
+          source_stage="$RUNNER_TEMP/source64-stage"
+          mkdir -p "$package/Patriot/GNU" "$source_stage"
+
+          cp -R Patriot/. "$package/Patriot/"
+          cp README.md "$package/README.md"
+          cp build/refind_x64.efi "$package/Patriot/GNU/GNU64.efi"
+
+          # GNU64.efi is version-pinned: a toolchain/source drift must be reviewed.
+          actual_efi="$(sha256sum "$package/Patriot/GNU/GNU64.efi" | cut -d' ' -f1 | tr '[:lower:]' '[:upper:]')"
+          expected_efi="7E296A3A9246C2F3C07B758E071DC08F6F6A9E125428E695E156C6464BBAB0E4"
+          test "$actual_efi" = "$expected_efi"
+
+          # source64 = full GNU-EFI source tree from 6.3 plus this branch's overlays.
+          tar -xzf Patriot/GNU/source63.tar.gz -C "$source_stage"
+          cp -R src/. "$source_stage/"
+          tar --sort=name --mtime="@1798243200" --owner=0 --group=0 --numeric-owner \
+            -czf "$package/Patriot/GNU/source64.tar.gz" -C "$source_stage" .
+
+          # The CMD launcher authenticates the exact PowerShell script it ships with.
+          ps_hash="$(sha256sum "$package/Patriot/Patriot.ps1" | cut -d' ' -f1)"
+          sed -i "s/b263b789ad041e562d0580069f6367d649ef83ce7cc59fb4df842812360d61b3/$ps_hash/i" \
+            "$package/Patriot/Instaluj.cmd"
+          grep -qi "$ps_hash" "$package/Patriot/Instaluj.cmd"
+
+          # Create a complete manifest for every file in the Windows installer.
+          (
+            cd "$package/Patriot"
+            find . -type f ! -name SHA256.txt -print0 |
+              sort -z |
+              xargs -0 sha256sum |
+              sed 's#  \./#  #'
+          ) > "$package/Patriot/SHA256.txt"
+
+          (
+            cd "$package/Patriot"
+            sha256sum --check SHA256.txt
+          )
+
+          mkdir -p "$RUNNER_TEMP/installer-output"
+          cd "$RUNNER_TEMP"
+          zip -qr "installer-output/Patriot-6.4-installer.zip" Patriot-6.4
+          sha256sum "installer-output/Patriot-6.4-installer.zip" \
+            > "installer-output/Patriot-6.4-installer.zip.sha256"
+
+          {
+            echo "## Patriot 6.4 installer"
+            echo ""
+            echo "- EFI SHA-256: \`$actual_efi\`"
+            echo "- PowerShell script SHA-256: \`$ps_hash\`"
+            echo "- The active 6.3 loader is preserved during the P preparation step."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Patriot 6.4 Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: patriot63-joint-gop-test-build
-          path: build/refind_x64.efi
+          name: patriot64-installer
+          path: |
+            \${{ runner.temp }}/installer-output/Patriot-6.4-installer.zip
+            \${{ runner.temp }}/installer-output/Patriot-6.4-installer.zip.sha256
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
+
+  validate-windows-installer:
+    needs: build-installer
+    runs-on: windows-latest
+    steps:
+      - name: Download installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: patriot64-installer
+          path: downloaded
+
+      - name: Validate PowerShell syntax, launcher hash and package manifest
+        shell: pwsh
+        run: |
+          $zip = Resolve-Path "downloaded/Patriot-6.4-installer.zip"
+          $expectedZipHash = (Get-Content "downloaded/Patriot-6.4-installer.zip.sha256" -Raw).Trim().Split(' ')[0]
+          $actualZipHash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($actualZipHash -ne $expectedZipHash) { throw "Installer ZIP SHA256 mismatch." }
+
+          Expand-Archive -LiteralPath $zip -DestinationPath "expanded" -Force
+          $root = Join-Path (Get-Location) "expanded/Patriot-6.4/Patriot"
+          $ps1 = Join-Path $root "Patriot.ps1"
+          $cmd = Join-Path $root "Instaluj.cmd"
+
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($ps1, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
+
+          $psHash = (Get-FileHash $ps1 -Algorithm SHA256).Hash
+          $cmdText = Get-Content $cmd -Raw
+          if (!$cmdText.Contains($psHash)) { throw "Instaluj.cmd does not pin the bundled Patriot.ps1 hash." }
+
+          $manifest = Get-Content (Join-Path $root "SHA256.txt")
+          foreach ($line in $manifest) {
+            if ($line -notmatch '^([0-9A-Fa-f]{64})  (.+)$') { throw "Malformed SHA256 manifest line: $line" }
+            $expected = $Matches[1].ToUpperInvariant()
+            $relative = $Matches[2].Replace('/', '\')
+            $path = Join-Path $root $relative
+            if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing package file: $relative" }
+            $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            if ($actual -ne $expected) { throw "SHA256 mismatch: $relative" }
+          }
+
+          if (!(Test-Path (Join-Path $root "GNU/GNU64.efi"))) { throw "GNU64.efi missing" }
+          if (!(Test-Path (Join-Path $root "GNU/source64.tar.gz"))) { throw "source64.tar.gz missing" }
+          if ($cmdText -notmatch 'choice\.exe" /C 1234567890PGBR') { throw "Launcher option mapping is missing." }
+          Write-Host "Windows-side package validation PASS."
