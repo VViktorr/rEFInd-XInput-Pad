@@ -4,18 +4,15 @@
 
 Wydanie jest przeznaczone wyłącznie dla przygotowanego pendrive’a Patriot Memory i konfiguracji opisanej w instrukcji. Aktualizację wykonuj z działającego **Patriot 6.3**. Nie uruchamiaj instalatora na innym nośniku.
 
-## Instalacja z Patriot 6.3
+## Instalacja i rozdzielenie kopii od przygotowania obrazu
 
 1. Pobierz pakiet **Patriot-6.4-installer.zip**, rozpakuj całość i przeczytaj [instrukcję](Patriot/Instrukcja.txt).
-2. Uruchom `Patriot\Instaluj.cmd` w Windows i wybierz **6**. Sprawdź wykryty nośnik, loader i Secure Boot.
-3. Wybierz **P**. Instalator zapisze kopię aktywnego 6.3 jako `Patriot64\GNU63.bak`, skopiuje `GNU64.efi` i kopię `refind.conf`. **Nie zmienia aktywnego loadera**.
-4. Uruchom komputer ponownie. W rEFInd otwórz **F9 → M → MOK - Patriot → Enroll hash from disk** i wskaż dokładnie `\Patriot64\GNU64.efi`. Nie wybieraj `grubx64.efi`, `bootx64.efi` ani sterownika.
-5. Wróć do Windows i wybierz **G**. Wpisz `MOK`, aby aktywować obraz po sprawdzeniu kopii 6.3. Wybierz **6**, aby potwierdzić wersję.
+2. Uruchom `Patriot\Instaluj.cmd` w Windows i wybierz **6**. Sprawdź wykryty nośnik, aktywny loader i Secure Boot.
+3. Gdy aktywny jest **6.2**: wybierz **K**, aby osobno wykonać kopię 6.2; następnie **U**, aby osobno skopiować `GNU63.efi`. Zrestartuj komputer, zatwierdź dokładnie `\Patriot63\GNU63.efi` w MokManager, wróć do Windows i wybierz **V**. Przed V musi istnieć kopia z K; sterownik zewnętrzny, jeżeli jest aktywny, wyłącz opcją **4**.
+4. Gdy aktywny jest **6.3**: wybierz **K**, aby osobno wykonać i zweryfikować kopię `Patriot64\GNU63.bak` oraz `refind.conf`. Wybierz **P**, aby osobno skopiować gotowy z pakietu obraz do `Patriot64\GNU64.efi`. Żaden z tych kroków nie zmienia aktywnego loadera.
+5. Zrestartuj komputer i zatwierdź dokładnie `\Patriot64\GNU64.efi` w **F9 → M → MOK - Patriot → Enroll hash from disk**. Wróć do Windows i wybierz **G**, następnie wpisz `MOK`. Wybierz **6**, aby potwierdzić wersję.
 
-**Powrót:** **B** przywraca zweryfikowany Patriot 6.3; **R** przywraca 6.2. Instalator nie usuwa wpisów MOK.
-
-Secure Boot pozostaje włączony. Zatwierdzenie obrazu w MokManager trwale dodaje jego hash do listy zaufania MOK w NVRAM. Zachowaj zaufanie do poprzedniego obrazu, dostęp do Windows Boot Manager i klucz odzyskiwania BitLocker. Instalator sprawdza oznaczenie i charakterystykę pendrive’a, shim, aktywny loader oraz sumy SHA-256. Nie formatuje dysku i nie zmienia BCD.
-
+**Powrót:** **B** przywraca zweryfikowaną kopię 6.3; **R** przywraca 6.2. Gdy 6.2 jest już aktywny, R informuje o braku zmian. Instalator nie usuwa wpisów MOK.
 ## Sterowanie
 
 | Funkcja | Obsługa |
