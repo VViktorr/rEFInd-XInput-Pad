@@ -30,9 +30,13 @@ echo.
 "%SystemRoot%\System32\choice.exe" /C 1234567890PGBR /N /M "Wybierz [6 P G B R 1 4 7 8 9 0]: "
 set "N=%errorlevel%"
 if "%N%"=="10" exit /b 0
-if %N% GTR 13 goto fail
+if %N% GTR 14 goto fail
 if %N% LSS 1 goto fail
 for %%I in (2 3 5) do if "%N%"=="%%I" goto menu
+if "%N%"=="11" set "N=14"
+if "%N%"=="12" set "N=15"
+if "%N%"=="13" set "N=16"
+if "%N%"=="14" set "N=17"
 if not exist "Patriot.ps1" goto missing
 echo Otwieram okno administratora. Potwierdz monit Windows.
 set "PATFILE=%~f0"
