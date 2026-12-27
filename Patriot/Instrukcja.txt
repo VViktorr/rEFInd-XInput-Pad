@@ -1,63 +1,57 @@
 ﻿rEFInd XInput Pad  /  Patriot 6.4 (eksperymentalna)
-Aktualizacja z 6.3 dla istniejącego pendrive’a Patriot z menu 4.1
+Aktualizacja z 6.2 lub 6.3 dla istniejącego pendrive’a Patriot z menu 4.1
 Windows 11   •   PLAYNITE   •   LibreELEC Hades   •   Ustawienia
 
-Skrót instalacji
-6 → P → TAK → restart → F9 → M → MOK - Patriot → Enroll hash from disk
-→ \Patriot64\GNU64.efi → potwierdź → Windows → G → MOK → 6
+Skrót instalacji — kopia i przygotowanie obrazu są osobne
+Z 6.2: 6 → K → U → restart → MOK: \Patriot63\GNU63.efi → Windows → V
+Z 6.3: 6 → K → P → restart → MOK: \Patriot64\GNU64.efi → Windows → G → MOK
 Powrót: B = 6.3, R = 6.2. 6.4 jest wydaniem eksperymentalnym.
 
 Pierwszy test
 F9 → Enter → F12 → K. F12 bada wspólny GOP; F8 i F11 nadal ręcznie wybierają ekran.
 Po teście sprawdź gop63.log. W Windows użyj 8.
 
-1. Przygotowanie
+1. Sprawdzenie nośnika
 
 • Rozpakuj cały ZIP na dysku Windows. Nie uruchamiaj plików z widoku ZIP.
   Zachowaj kopię zawartości Patriota oraz dostęp do klucza odzyskiwania
   BitLocker. Sprawdź możliwość uruchomienia Windows Boot Manager przez F12.
 • Uruchom Patriot\Instaluj.cmd. Wybierz 6 i zaakceptuj monit administratora.
-  Oczekiwany jest Patriot Memory 8 GB, FAT32, MBR, GNU-EFI 6.3 i Secure Boot
-  True. Litera nośnika może się zmienić. Przy innym wyniku przerwij.
-• Instalator sprawdza znacznik Hades-Patriot-v1, shim, menu Patriot41 z wpisem
-  Ustawienia i sumy kontrolne. Nie formatuje dysku, nie zmienia BCD, Lexara,
-  kolejności uruchamiania ani ustawień weryfikacji Secure Boot.
-• Wybierz P i wpisz TAK. Aktywny pozostaje Patriot 6.3. Instalator zapisze
-  kopię aktywnego obrazu jako \Patriot64\GNU63.bak oraz przygotuje
-  \Patriot64\GNU64.efi. Zachowa też kopię refind.conf. Rozpoznany stary
-  sterownik UsbXbox360Dxe zostanie odłożony do kopii. Nie zmienia loadera.
+  Oczekiwany jest Patriot Memory 8 GB, FAT32, MBR, GNU-EFI 6.2 albo 6.3
+  (zależnie od punktu startowego) i Secure Boot True. Przy innym wyniku przerwij.
+• Instalator sprawdza oznaczenie Hades-Patriot-v1, shim, menu Patriot41
+  i sumy kontrolne. Nie formatuje dysku, nie zmienia BCD, Lexara ani ustawień
+  Secure Boot.
 
-2. Zatwierdzenie w MokManager przy włączonym Secure Boot
+2. Kopia — osobna opcja K
 
-To własny obraz EFI x64, bez podpisu Microsoft. Na tym zestawie ścieżka
-zaufania prowadzi przez istniejący shim. Zatwierdzenie skrótu obrazu w MOK
-jest trwałą zmianą listy zaufania w NVRAM. Sama automatyka i testy obrazu
-nie zapisują w NVRAM konfiguracji ekranów. Jeżeli nie chcesz dodawać nowego
-skrótu, pozostań przy 6.3. Zachowaj zaufanie do 6.3 i 6.2 na wypadek powrotu.
+• K wykonuje kopię aktualnie aktywnego loadera oraz refind.conf. Przy aktywnym
+  6.2 kopia EFI trafia do \Patriot63\GNU62.bak. Przy aktywnym 6.3 trafia
+  do \Patriot64\GNU63.bak. Przy aktywnym 6.4 może zapisać kopię kontrolną
+  GNU64. Opcja K nie kopiuje nowego obrazu z pakietu i nie zmienia loadera.
+• Kopie EFI są weryfikowane SHA-256. Istniejącej kopii o niezgodnej sumie skrypt
+  nie nadpisuje — przerywa operację. Powtórzenie K dla poprawnej kopii
+  pozostawia ją bez zmian i zapisuje osobny backup refind.conf.
 
-1) Uruchom komputer z Patriota. W razie potrzeby wybierz F12 → UEFI Patriot.
-2) W dotychczasowym menu 6.3 na klawiaturze naciśnij F9, potem M. Wybierz
-   „MOK - Patriot”. Przy dwóch narzędziach wybierz to z nośnika Patriot.
-3) W MokManager wybierz „Enroll hash from disk”. Nie wyłączaj weryfikacji,
-   nie resetuj kluczy i nie wybieraj opcji rejestracji certyfikatu.
-4) Otwórz wolumin zawierający Patriot63. Wskaż dokładnie
-   \Patriot63\GNU63.efi. Nie zatwierdzaj starego grubx64.efi, bootx64.efi
-   ani pliku sterownika. Jeżeli MokManager pokazuje skrót obrazu PE,
-   porównaj go z sekcją 7. Przy rozbieżności lub błędzie anuluj instalację.
-5) Potwierdź Continue i Yes, następnie Reboot lub Continue boot, zależnie
-   od wersji programu. Wróć do Windows. Instalator nie odczytuje listy MOK.
+3. Przygotowanie obrazu — osobno U albo P, następnie aktywacja
 
-3. Aktywacja
-
-• Uruchom Instaluj.cmd → G. Dopiero po zatwierdzeniu obrazu wpisz MOK.
-  Program sprawdzi pliki i zastąpi \EFI\BOOT\grubx64.efi kopią GNU63.efi.
-  Ta nazwa wynika ze sposobu uruchamiania rEFInd przez shim.
-• Wybierz 6. Sprawdź GNU-EFI 6.4, AUTO TAK, F6 Async + LED.
-  „Sterownik zewnetrzny False” jest prawidłowe. Pozostaw DIRECT wyłączony.
-• Konfiguracja 6.3 ma osobny plik \EFI\BOOT\patriot63.cfg. Pierwsza
-  aktywacja zachowuje ustawienie czasu z 6.2. Opcja 1 ponownie włącza
-  domyślne DP, TV 4K, automatykę, F6 oraz logi. Opcja 7 zmienia timeout
-  w refind.conf. Czas zapisany w panelu ma przed nim pierwszeństwo.
+• Gdy aktywne jest 6.2: wybierz K, aby osobno wykonać kopię GNU62.efi.
+  Następnie wybierz U, aby skopiować gotowy z pakietu \Patriot63\GNU63.efi.
+  U nie wykonuje kopii ani nie zmienia aktywnego loadera. Zrestartuj komputer,
+  otwórz MOK - Patriot → Enroll hash from disk i zatwierdź dokładnie
+  \Patriot63\GNU63.efi. Wróć do Windows i wybierz V. V wymaga kopii
+  GNU62.bak wykonanej wcześniej przez K oraz wyłączonego zewnętrznego sterownika
+  pada. Po aktywacji sprawdź opcją 6, czy aktywny jest GNU-EFI 6.3.
+• Gdy aktywne jest 6.3: wybierz K, aby osobno wykonać i zweryfikować kopię
+  \Patriot64\GNU63.bak oraz refind.conf. Wybierz P, aby osobno skopiować
+  gotowy z pakietu obraz do \Patriot64\GNU64.efi. P nie wykonuje kopii
+  loadera ani refind.conf i nie zmienia aktywnego 6.3.
+• Zrestartuj komputer i zatwierdź w MokManager dokładnie
+  \Patriot64\GNU64.efi. Wróć do Windows, wybierz G i dopiero po zatwierdzeniu
+  obrazu wpisz MOK. G wymaga poprawnej kopii \Patriot64\GNU63.bak oraz
+  przygotowanego GNU64.efi.
+• Opcja 4 osobno wyłącza rozpoznany stary sterownik pada. V i G nie aktywują
+  nowego obrazu, dopóki zewnętrzny sterownik pozostaje aktywny.
 
 4. Menu i pad
 
