@@ -1,0 +1,26 @@
+## @file
+# Experimental timer-driven GOP framebuffer mirror.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = GopMirror
+  FILE_GUID                      = 9E8A6D31-1D4B-4A9A-9C3D-6B4E9D1F6401
+  MODULE_TYPE                    = UEFI_DRIVER
+  VERSION_STRING                 = 0.1
+  ENTRY_POINT                    = GopMirrorEntryPoint
+[Sources]
+  GopMirror.c
+[Packages]
+  MdePkg/MdePkg.dec
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  MemoryAllocationLib
+  BaseMemoryLib
+[Protocols]
+  gEfiGraphicsOutputProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiPciIoProtocolGuid
+[Depex]
+  gEfiGraphicsOutputProtocolGuid AND gEfiPciIoProtocolGuid
