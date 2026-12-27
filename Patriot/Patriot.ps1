@@ -316,7 +316,7 @@ if ($a -in '14','15','16','17','18') {
     if ($a -eq '15') {
         if (!$secure) {throw 'Secure Boot musi pozostac wlaczony.'}
         if (!$is63) {throw 'Aktywacja wymaga, aby nadal aktywny byl Patriot 6.3.'}
-        if (!(Test64Hash $saved63 $hash63)) {throw 'Brak zweryfikowanej kopii GNU63.bak. Najpierw wykonaj P.'}
+        if (!(Test64Hash $saved63 $hash63)) {throw 'Brak zweryfikowanej kopii GNU63.bak. Najpierw wykonaj K.'}
         if (!(Test64Hash $staged64 $hash64)) {throw 'Brak zweryfikowanego Patriot64\GNU64.efi. Najpierw wykonaj P.'}
         if (Test-Path -LiteralPath $driver) {throw 'Zewnetrzny sterownik pada nadal jest aktywny. Uzyj opcji 4.'}
         if ((Read-Host 'Jesli w MokManager zatwierdziles hash dokladnie Patriot64\GNU64.efi, wpisz MOK') -cne 'MOK') {return}
