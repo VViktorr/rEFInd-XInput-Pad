@@ -1,6 +1,6 @@
 #requires -Version 5.1
 #requires -RunAsAdministrator
-param([ValidateSet('Menu','Check')][string]$Mode="Menu",[ValidateSet("0","1","2","3","4","5","6","7","8","9","11","12","13","14","15","16","17")][string]$Action="0")
+param([ValidateSet('Menu','Check')][string]$Mode="Menu",[ValidateSet("0","1","2","3","4","5","6","7","8","9","11","12","13","14","15","16","17","18")][string]$Action="0")
 $ErrorActionPreference='Stop'
 $sha='49aa409d42d43ac303c34c4f12a310509a7537a0e9bfb0f4bdad7e200ce9e4be'
 $profiles=@{
@@ -35,7 +35,7 @@ function DisablePatriotPad {
     Move-Item -LiteralPath $driver -Destination $out
     Write-Host "Kopia: $out"
 }
-if ($Action -eq "0" -or $Action -in "2","3","6","8","14","15","16","17") { try {
+if ($Action -eq "0" -or $Action -in "2","3","6","8","11","12","14","15","16","17","18") { try {
 $ids=@(Get-PnpDevice -PresentOnly | ForEach-Object {
     if ($_.InstanceId -match '^USB\\(VID_2DC8&PID_[0-9A-F]{4})') {$Matches[1]}
 } | Sort-Object -Unique)
@@ -110,7 +110,7 @@ if ($Action -eq "0") {
 Write-Host '1 Auto 4K dla 6.4 | 14 Przygotuj 6.4 | 15 Aktywuj 6.4 | 16 Przywroc 6.3 | 17 Przywroc 6.2 | 4 Sterownik | 7 Czas menu | 8 Raport | 9 Log rEFInd'
 $a=Read-Host 'Numer lub Enter aby wyjsc'
 } else { $a=$Action }
-if ($a -notin '1','2','3','4','5','7','8','9','11','12','13','14','15','16','17'){return}
+if ($a -notin '1','2','3','4','5','7','8','9','11','12','13','14','15','16','17','18'){return}
 if ($a -in '8','9'){
     $old=Get-Content -LiteralPath $conf -Raw
     $mark="# Patriot43 diagnostic log"
@@ -216,7 +216,7 @@ function Set-PatriotAutoProfile {
     Write-Host 'Zapisano AUTO TAK | Monitor DP 2560x1080 | TV 3840x2160 | F6 Async + LED'
 }
 
-if ($a -in '14','15','16','17') {
+if ($a -in '14','15','16','17','18') {
     $dir64=Join-Path $root 'Patriot64'
     $src64=Join-Path $PSScriptRoot 'GNU\GNU64.efi'
     $staged64=Join-Path $dir64 'GNU64.efi'
@@ -263,29 +263,56 @@ if ($a -in '14','15','16','17') {
     $is64=Test64Hash $target $hash64
     if (!$is62 -and !$is63 -and !$is64) {throw 'Nieznany grubx64.efi. Bez zmian.'}
 
+    if ($a -eq '18') {
+        if ($is62) {
+            $backupDirectory=Join-Path $root 'Patriot63'
+            $backupFile=Join-Path $backupDirectory 'GNU62.bak'
+            $backupHash=$hash62
+            $backupLabel='GNU-EFI 6.2'
+        } elseif ($is63) {
+            $backupDirectory=$dir64
+            $backupFile=$saved63
+            $backupHash=$hash63
+            $backupLabel='GNU-EFI 6.3'
+        } elseif ($is64) {
+            $backupDirectory=$dir64
+            $backupFile=Join-Path $dir64 'GNU64.active.bak'
+            $backupHash=$hash64
+            $backupLabel='GNU-EFI 6.4'
+        } else {
+            throw 'Nie mozna wykonac kopii nieznanego loadera.'
+        }
+        if ((Read-Host "Utworzyc osobna kopie $backupLabel oraz refind.conf. Wpisz TAK") -cne 'TAK') {return}
+        New-Item -ItemType Directory -Force -Path $backupDirectory | Out-Null
+        Copy64Checked $target $backupFile $backupHash
+        $menuCopy=Join-Path $backupDirectory ("refind-"+[guid]::NewGuid()+".conf.bak")
+        Copy-Item -LiteralPath $conf -Destination $menuCopy
+        if ((Get-FileHash -LiteralPath $menuCopy -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $conf -Algorithm SHA256).Hash) {
+            Remove-Item -LiteralPath $menuCopy -Force -ErrorAction SilentlyContinue
+            throw 'Nie udalo sie zweryfikowac kopii refind.conf.'
+        }
+        Write-Host "Kopia loadera: $backupFile"
+        Write-Host "Kopia konfiguracji: $menuCopy"
+        Write-Host 'Kopia zakonczona. Nie skopiowano ani nie utworzono nowego obrazu EFI.'
+        return
+    }
+
     if ($a -eq '14') {
         if (!$secure) {throw 'Secure Boot musi pozostac wlaczony.'}
-        if (!$is63) {throw 'Przygotowanie 6.4 wymaga aktywnego Patriot 6.3.'}
+        if (!$is63) {throw 'Przygotowanie 6.4 wymaga aktywnego Patriot 6.3. Z 6.2 najpierw wykonaj K, U, zatwierdz GNU63.efi w MOK i uruchom V.'}
         if (!(Test64Hash $src64 $hash64)) {throw 'Brak poprawnego GNU64.efi w pakiecie 6.4.'}
         if ((Get-Volume -DriveLetter ($root.Substring(0,1))).SizeRemaining -lt 4MB) {throw 'Zwolnij przynajmniej 4 MB na Patriocie.'}
         if (!(Select-String -LiteralPath $conf -SimpleMatch '# Patriot41')) {throw 'Nie rozpoznano menu Patriot.'}
         if (!(Select-String -LiteralPath $conf -Pattern '^\s*menuentry\s+"Ustawienia"\s*\{')) {throw 'Brak wpisu Ustawienia.'}
-        if ((Read-Host "Patriot $root. Przygotowac 6.4 i zachowac aktywne 6.3. Wpisz TAK") -cne 'TAK') {return}
+        if ((Read-Host "Skopiowac osobno GNU64.efi z pakietu na $root i zachowac aktywne 6.3. Wpisz TAK") -cne 'TAK') {return}
         New-Item -ItemType Directory -Force -Path $dir64 | Out-Null
-        Copy64Checked $target $saved63 $hash63
         Copy64Checked $src64 $staged64 $hash64
-        $menuCopy=Join-Path $dir64 ("menu-"+[guid]::NewGuid()+".bak")
-        Copy-Item -LiteralPath $conf -Destination $menuCopy
-        if ((Get-FileHash -LiteralPath $menuCopy -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $conf -Algorithm SHA256).Hash) {throw 'Nie udalo sie skopiowac refind.conf.'}
-        DisablePatriotPad
-        Write-Host 'Przygotowanie zakonczone. Nadal aktywny jest Patriot 6.3.'
-        Write-Host "Zrestartuj komputer -> F9 -> M -> MOK - Patriot -> Enroll hash from disk."
-        Write-Host "Wybierz dokladnie \Patriot64\GNU64.efi. Nie wybieraj grubx64.efi ani bootx64.efi."
-        Write-Host "SHA-256 calego pliku GNU64.efi: $hash64"
-        Write-Host 'Po zatwierdzeniu w MokManager wroc do Windows i wybierz G (Aktywuj 6.4).'
+        Write-Host "Utworzono plik: $staged64"
+        Write-Host "SHA-256 GNU64.efi: $hash64"
+        Write-Host 'Operacja zakonczyla sie bez wykonywania kopii loadera. Do tego sluzy osobna opcja K.'
+        Write-Host 'Nadal aktywny jest Patriot 6.3. Po przygotowaniu K + P uruchom MOK dla Patriot64\GNU64.efi, a potem G.'
         return
     }
-
     if ($a -eq '15') {
         if (!$secure) {throw 'Secure Boot musi pozostac wlaczony.'}
         if (!$is63) {throw 'Aktywacja wymaga, aby nadal aktywny byl Patriot 6.3.'}
@@ -309,6 +336,10 @@ if ($a -in '14','15','16','17') {
     }
 
     if ($a -eq '17') {
+        if ($is62) {
+            Write-Host 'Patriot 6.2 jest juz aktywny. Nie wykonano zadnych zmian.'
+            return
+        }
         if (!$is63 -and !$is64) {throw 'Powrot do 6.2 jest dostepny tylko z 6.3 lub 6.4.'}
         $saved62=Join-Path $root 'Patriot63\GNU62.bak'
         $bundled62=Join-Path $PSScriptRoot 'GNU\GNU62.efi'
@@ -357,27 +388,23 @@ if ($a -in '1','11','12','13') {
         if (!$isOld -or !(Test54Hash $src $gnuHash)){throw 'Wymagany znany GNU62 i prawidlowy GNU63.efi'}
         if (!(Select-String -LiteralPath $conf -SimpleMatch '# Patriot41')){throw 'Oczekiwano menu Patriot 4.1+'}
         if (!(Select-String -LiteralPath $conf -Pattern '^\s*menuentry\s+"Ustawienia"\s*\{')){throw 'Brak wpisu Ustawienia w refind.conf'}
-        if ((Read-Host "Patriot $root kopia GNU62, wylaczenie sterownika zewnetrznego i przygotowanie GNU63. Wpisz TAK") -cne 'TAK'){return}
+        if ((Read-Host "Skopiowac osobno GNU63.efi z pakietu na $root. Kopia GNU62 jest osobna opcja K. Wpisz TAK") -cne 'TAK'){return}
         New-Item -ItemType Directory -Force -Path $dir54 | Out-Null
-        Copy54Checked $target $saved $oldHash
         Copy54Checked $src $gnu $gnuHash
-        Copy54Checked $conf (Join-Path $dir54 ("menu-"+[guid]::NewGuid()+".bak")) (Get-FileHash -LiteralPath $conf -Algorithm SHA256).Hash
-        DisablePatriotPad
-
-        Write-Host "GNU62 nadal aktywny. Ustawienia > M > MOK - Patriot > Enroll hash from disk > $gnu"
+        Write-Host "Utworzono plik: $gnu"
         Write-Host "SHA256 calego pliku GNU63.efi: $gnuHash"
-        Write-Host 'SHA256 obrazu PE dla MokManager: 172E6FEA5F060FBFE49D5FAF57C364C003D39A2250FFBEE74AE79F58C9E87828'
-        Write-Host 'Nie usuwaj zaufania dla GNU62. Po zatwierdzeniu nowego obrazu wroc do Windows i wybierz G.' 
+        Write-Host 'Nie wykonano kopii loadera ani nie zmieniono aktywnego grubx64.efi.'
+        Write-Host 'Przed aktywacja wykonaj K, wylacz zewnetrzny sterownik opcja 4 i zatwierdz GNU63.efi w MOK.'
         return
     }
     if (!(Test54Hash $saved $oldHash)){
-        if ($a -ne '13'){throw 'Brak poprawnej kopii GNU62. Wymagana opcja P.'}
+        if ($a -ne '13'){throw 'Brak poprawnej kopii GNU62. Najpierw wykonaj osobna kopie opcja K.'}
         $saved=Join-Path $PSScriptRoot 'GNU\GNU62.efi'
         if (!(Test54Hash $saved $oldHash)){throw 'Brak prawidlowej kopii 6.2 na USB i w pakiecie'}
         Write-Host 'Uzyje oryginalnego GNU62.efi z pakietu po kontroli SHA256.'
     }
     if ($a -eq '12'){
-        if (!$isOld -or !(Test54Hash $gnu $gnuHash)){throw 'Najpierw P lub sprawdz aktywny loader'}
+        if (!$isOld -or !(Test54Hash $gnu $gnuHash)){throw 'Najpierw wykonaj U i sprawdz aktywny loader'}
         if (Test-Path $driver){throw 'Najpierw wylacz pad opcja 4'}
         if ((Read-Host 'Aktywacja z AUTO, DP 2560x1080, TV 4K i F6. Tylko po zatwierdzeniu Patriot63/GNU63.efi w MokManager wpisz MOK') -cne 'MOK'){return}
         Set-PatriotAutoProfile
