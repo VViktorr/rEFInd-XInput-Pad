@@ -29,13 +29,15 @@ echo   0   Zakoncz
 echo.
 echo   Test 6.4: F9, Enter, F12, K - proba wspolnego GOP. Zachowano F8/F11.
 echo.
-"%SystemRoot%\System32\choice.exe" /C 1234567890UVKPGBR /N /M "Wybierz [6 K U V P G B R 1 4 7 8 9 0]: "
+"%SystemRoot%\System32\choice.exe" /C 1234567890KUVPGBR /N /M "Wybierz [6 K U V P G B R 1 4 7 8 9 0]: "
 set "N=%errorlevel%"
 if "%N%"=="10" exit /b 0
 if %N% GTR 17 goto fail
 if %N% LSS 1 goto fail
 for %%I in (2 3 5) do if "%N%"=="%%I" goto menu
-if "%N%"=="13" set "N=18"
+if "%N%"=="11" set "N=18"
+if "%N%"=="12" set "N=11"
+if "%N%"=="13" set "N=12"
 if "%N%"=="14" set "N=14"
 if "%N%"=="15" set "N=15"
 if "%N%"=="16" set "N=16"
